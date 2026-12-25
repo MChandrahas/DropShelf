@@ -1,7 +1,10 @@
-cat <<EOF > .gitignore
 *.deb
+*.snap
 packaging/build/
 __pycache__/
 *.pyc
 .DS_Store
-EOF
+/parts/
+/stage/
+/prime/
+/overlay/

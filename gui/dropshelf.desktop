@@ -1,10 +1,11 @@
 [Desktop Entry]
 Name=DropShelf
-Comment=Temporary file collector
+Comment=Hold files while you move between folders and apps
 Exec=dropshelf
 Icon=dropshelf
 Type=Application
 Terminal=false
-Categories=Utility;GTK;
-Keywords=drag;drop;shelf;
+Categories=Utility;
+Keywords=drag;drop;shelf;files;clipboard;
 StartupNotify=true
+StartupWMClass=com.dropshelf.app

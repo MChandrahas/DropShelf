@@ -1,0 +1,70 @@
+name: dropshelf
+title: DropShelf
+base: core24
+version: '1.1'
+license: GPL-3.0-or-later
+icon: gui/dropshelf.png
+website: https://github.com/MChandrahas/DropShelf
+source-code: https://github.com/MChandrahas/DropShelf
+issues: https://github.com/MChandrahas/DropShelf/issues
+contact: https://github.com/MChandrahas/DropShelf/issues
+summary: A temporary drag-and-drop shelf for your files
+description: |
+  DropShelf is a holding zone for files you are moving around. Drag files onto
+  the shelf, go to where you need them, then drag them back out.
+
+  - Drag files, folders and text in from any application
+  - Drag everything out at once, or hold Ctrl to take a single item
+  - Drop image links from a browser to download the images
+  - Collect text snippets as separate files or in one CSV file
+  - Pin items to keep them on the shelf after dragging them out
+
+  To use files on USB sticks and other drives, run:
+  `sudo snap connect dropshelf:removable-media`
+
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+slots:
+  # The app needs its D-Bus name to start, and launching it again shows the open
+  # window. The store asks for a manual review of this slot on the first upload.
+  dbus-dropshelf:
+    interface: dbus
+    bus: session
+    name: com.dropshelf.app
+
+apps:
+  dropshelf:
+    command: bin/dropshelf
+    extensions: [gnome]
+    common-id: com.dropshelf.app
+    desktop: usr/share/applications/dropshelf.desktop
+    environment:
+      # GTK, libadwaita and PyGObject all come from the shared GNOME runtime.
+      PYTHONPATH: $SNAP/gnome-platform/usr/lib/python3/dist-packages
+    plugs:
+      - home
+      - network
+      - removable-media
+    slots:
+      - dbus-dropshelf
+
+parts:
+  dropshelf:
+    plugin: dump
+    source: .
+    organize:
+      main.py: bin/dropshelf
+      gui/dropshelf.desktop: usr/share/applications/dropshelf.desktop
+      gui/dropshelf.png: usr/share/icons/hicolor/512x512/apps/dropshelf.png
+    override-prime: |
+      craftctl default
+      chmod 755 bin/dropshelf
+    prime:
+      - bin/dropshelf
+      - usr/share/applications/dropshelf.desktop
+      - usr/share/icons/hicolor/512x512/apps/dropshelf.png

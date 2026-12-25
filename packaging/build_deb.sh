@@ -1,25 +1,16 @@
 #!/bin/bash
+# Builds dropshelf_<version>_all.deb in the repository root.
+set -euo pipefail
+cd "$(dirname "$0")/.."
 
-# 1. Prepare Directory Structure
-mkdir -p build/DEBIAN
-mkdir -p build/usr/bin
-mkdir -p build/usr/share/applications
-mkdir -p build/usr/share/pixmaps  # [ADDED] Create pixmaps folder
+VERSION=$(sed -n 's/^Version: //p' packaging/control)
+BUILD=$(mktemp -d)
+trap 'rm -rf "$BUILD"' EXIT
+chmod 755 "$BUILD"
 
-# 2. Copy Files
-cp control build/DEBIAN/
-cp dropshelf build/usr/bin/
-cp dropshelf.desktop build/usr/share/applications/
-cp icon.png build/usr/share/pixmaps/dropshelf.png  # [ADDED] Install and rename icon
+install -Dm644 packaging/control "$BUILD/DEBIAN/control"
+install -Dm755 main.py "$BUILD/usr/bin/dropshelf"
+install -Dm644 gui/dropshelf.desktop "$BUILD/usr/share/applications/dropshelf.desktop"
+install -Dm644 gui/dropshelf.png "$BUILD/usr/share/icons/hicolor/512x512/apps/dropshelf.png"
 
-# 3. Set Permissions
-chmod 755 build/DEBIAN/control
-chmod 755 build/usr/bin/dropshelf
-
-# 4. Build Package
-dpkg-deb --build build dropshelf_1.0_all.deb
-
-# 5. Cleanup
-rm -rf build
-
-echo "Build Complete: dropshelf_1.0_all.deb"
+dpkg-deb --root-owner-group --build "$BUILD" "dropshelf_${VERSION}_all.deb"
